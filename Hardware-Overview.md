@@ -1,0 +1,34 @@
+# Hardware Overview
+
+What the silicon actually is, distilled from the decompiled vendor device tree and
+the stock firmware. This is the short version — the full truth table (with vendor
+DTB citations) is in
+[`PORTING-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/PORTING-NOTES.md),
+and the validated pin map in
+[`docs/BOARD-PINMAP.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/BOARD-PINMAP.md).
+
+| Subsystem | What it is |
+| :--- | :--- |
+| **SoC** | Allwinner **A523** (`sun55iw3p1`), 8× Cortex-A55, two clusters. Board `A523-PRO2-AXP717C`, model TG5050. |
+| **Main PMIC** | At `0x34` on **`r_i2c0`** (S-TWI0, PL0/PL1) — *not* `i2c0`. Silk says AXP717C; vendor fw drives it as **axp2202**. Read the ID register on HW to settle. |
+| **CPU supply** | Dual-cluster: little → PMIC `dcdc1`; big → **tcs4838** (`tcs@41` on `r_i2c0`). |
+| **DRAM** | LPDDR4, 1200 MHz / 2400 MT/s, `dcdc3` @ 1.10 V. Board-specific timings decoded from vendor boot0 → [`uboot/DRAM-PARAMS.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/uboot/DRAM-PARAMS.md). |
+| **eMMC** | `mmc2`, 8-bit, HS200/HS400 1.8 V, non-removable (PC pins). |
+| **microSD** | `mmc0`, 4-bit, CD = **PF6** active-low, UHS. |
+| **WiFi / BT** | **AICSemi AIC8800** (D80/DC) — SDIO on `mmc1`, BT over UART1. Control on **R_PIO Port M** (regon PM1, hostwake PM0, chip_en PM5; BT rst/wake/hostwake PM2/3/4). Out-of-tree module. |
+| **Display** | Panel on **DSI1**, 4-lane RGB888, **720×1280@60**, 62 MHz pclk. Lanes **PD10–PD19**, reset **PD22** (120 ms). Backlight = PWM0 ch0 on PD23. Full MIPI DCS init blob lives in the vendor DTB. |
+| **Analog sticks** | Two GPADC controllers (`gpadc0` + `gpadc1`), 2 channels each = 2 sticks × X/Y. GPADC driver lands mainline v7.2. |
+| **Buttons** | **No gpio-keys** — power = AXP2202 PEK; Vol/Home = LRADC (`lradc@2009800`, 3 keys); main D-pad/ABXY via the userspace `trimui_inputd` daemon. |
+| **Audio** | Integrated A523 codec (`codec@7110000`), DAC L/R + 3 ADC + lineout/HP + jack; speaker-amp enable on PH6. |
+| **USB** | USB-C = USB2 OTG + **USB3** host (vendor dwc3 + GMA340 SuperSpeed mux, sel PH7 / oe PH8); plus internal USB2 host ports. |
+| **LEDs** | 17-LED WS2812-style RGB array on **PH19** via the LEDC controller (upstream). |
+| **Fan / vibrator** | PWM fan (ch10, inverted, 32 cooling levels) + vibrator (ch7). |
+
+GPIO encoding in the vendor DTS uses two controllers — `&pio` (banks A–K) and
+`&r_pio` (PL/PM). Mind the phandle when decoding pins; see
+[`docs/BOARD-PINMAP.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/BOARD-PINMAP.md).
+
+Register-level references (Allwinner A523 datasheet + User Manual) are
+**confidential** and kept off the repo; the chapter→page map and peripheral memory
+map are in
+[`docs/A523-DOCS-INDEX.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/A523-DOCS-INDEX.md).
