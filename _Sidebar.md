@@ -8,6 +8,7 @@
 - [[Building]]
 - [[Bring-Up Runbook]]
 - [[Display Bring-Up]]
+- [[Thermal and DVFS]]
 - [[Contributing and Getting Help]]
 
 ---
