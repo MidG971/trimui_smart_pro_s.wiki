@@ -24,11 +24,12 @@ Calibration comes from two SID eFuse cells (0x38, 0x44). The series creates the
 zones `cpu0_thermal`, `cpu4_thermal`, `gpu-thermal`, `ddr-thermal` (CPU trips 70/90 °C
 passive + 110 °C critical; GPU 60/90 + 110; DDR 110).
 
-> ⚠️ **Adopt the *merged* version, not v5 verbatim.** List review flagged two real
-> bugs: the GPU zone's trips node is misnamed `gpu-trips` instead of `trips` (so the
-> thermal core silently ignores every GPU trip, including the 110 °C critical
-> shutdown), and a calibration guard can abort on valid parts. If we ever carry the
-> series before it merges, fix `gpu-trips` → `trips` first.
+> ⚠️ **Adopt the *merged* version, not v5 verbatim.**
+> [List review](https://lore.kernel.org/linux-sunxi/20260704171411.1413349-6-iuncuim@gmail.com/)
+> flagged two real bugs: the GPU zone's trips node is misnamed `gpu-trips` instead of
+> `trips` (so the thermal core silently ignores every GPU trip, including the 110 °C
+> critical shutdown), and a calibration guard can abort on valid parts. If we ever carry
+> the series before it merges, fix `gpu-trips` → `trips` first.
 
 ## Active cooling — the fan (our contribution)
 
