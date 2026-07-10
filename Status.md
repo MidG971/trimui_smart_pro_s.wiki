@@ -1,6 +1,7 @@
 # Status
 
-The board DTS targets **mainline Linux v7.1**. The base — serial console, storage
+The board DTS targets **mainline Linux v7.2** (whole series rebased and build-/`dt-validate`-clean on
+v7.2-rc1). The base — serial console, storage
 (microSD/eMMC), USB2, PMIC + regulators, RTC, the LEDC RGB array, the WiFi SDIO
 slot (power/reset sequencing) + BT UART, the Mali GPU (Panfrost, already
 upstream), and the PWM fan/vibrator — builds against mainline and produces a
@@ -11,11 +12,12 @@ under [`kernel/`](https://github.com/MidG971/trimui_mainline_dts/tree/main/kerne
 
 | Component | Status | Notes |
 | :--- | :---: | :--- |
-| 8× Cortex-A55 (boot) | 🟢 | Boots at bootloader voltage; per-cluster cpufreq/DVFS not wired upstream yet — draft OPP tables in [`dts/staging/`](https://github.com/MidG971/trimui_mainline_dts/tree/main/dts/staging) (blocked on the A523 CPU clock not being exposed upstream + the tcs4838 big-cluster regulator driver) |
-| AXP717 PMIC + regulators | 🟡 | On `r_i2c0`. Vendor fw drives it as **axp2202**; silk says AXP717C — read i2c ID@0x34 on HW to settle |
+| 8× Cortex-A55 (boot) | 🟢 | Boots at bootloader voltage. Per-cluster cpufreq/DVFS not wired upstream yet — the **real vendor OPP ladders** (little cpu0–3: 408→1416 MHz; big cpu4–7: 408→1800 MHz, turbo to 2160) are transcribed into [`dts/staging/`](https://github.com/MidG971/trimui_mainline_dts/tree/main/dts/staging), blocked on the A523 CPU clock not being exposed upstream + the tcs4838 big-cluster regulator driver — see [[Thermal and DVFS]] |
+| AXP717 PMIC + regulators | 🟡 | On `r_i2c0`. The **AXP717C datasheet register map matches mainline's `axp717` driver** and the vendor rail map fits it, so `x-powers,axp717` is the strong favourite (board silk + Allwinner reference design agree; vendor fw just names it `axp2202`). AXP717C has no chip-ID register, so a full `i2cdump` at 0x34 on HW is the final confirmation |
 | Storage: microSD / eMMC | 🟡 | Nodes + supplies set; rails tagged VERIFY |
 | USB2 host / OTG | 🟡 | Controllers enabled; VBUS/ID GPIOs need HW verification |
 | USB3 (Type-C SS) | 🟠 | Board has USB3 host (vendor dwc3 + GMA340 SuperSpeed mux); drafted in `dts/staging/` pending the in-flight A523 USB3 series upstream |
+| USB-C DisplayPort out | 🟠 | The **"usb/dp" port** does USB + **DisplayPort alt-mode** + PD (`husb311` TCPC → `ps8743` mux → `drm_edp` source, svid 0xff01). PD/charging work now — husb311 is upstream (RT1711H rebrand); DP-out needs the ps8743 mux driver + the greenfield A523 DP source — see [[USB-C and DisplayPort]] |
 | WiFi/BT (SDIO, mmc1) | 🟠 | **Chip = AICSemi AIC8800** (D80/DC); power/reset sequencing wired (`wifi_pwrseq`, BT on UART1 w/ RTS-CTS). Needs the out-of-tree aic8800 module |
 | Battery / charger | 🟠 | **5000 mAh design, 1000 mA charge** (from vendor DTB); OCV table still needs porting |
 | MIPI-DSI display (4-lane) | 🟡 | DSI host + combo-PHY + TCON-LCD + panel drivers written, dt-validate clean; the **DE3.5 mixer/CRTC** (lit pixel) is the remaining blocker. Not upstream; needs HW — see **[[Display Bring-Up]]** |
@@ -25,8 +27,8 @@ under [`kernel/`](https://github.com/MidG971/trimui_mainline_dts/tree/main/kerne
 | Side keys (LRADC) | 🟡 | `lradc@2009800` + 3 keys (Home / Vol±) wired (`sun4i-lradc-keys`); vref + voltages need HW calibration |
 | Gamepad / buttons | 🟠 | Power = **AXP2202 PEK**; main D-pad/ABXY via userspace `trimui_inputd` — *not* a pure USB MCU |
 | Vibrator / fan (PWM) | 🟡 | `pwm-vibrator` (ch7) + `pwm-fan` (ch10, inverted, cooling-device) nodes added; needs HW |
-| Thermal (THS) | 🔴 | In-flight upstream (A523 THS series, not yet merged); the `pwm-fan` cooling-map hooks the zones once it lands |
-| GPU (Mali-G57) | 🟡 | **Upstream** (Panfrost, Valhall-JM); `&gpu` **enabled** (`mali-supply` = AXP2202 dcdc2). Optional DVFS OPP table (150–600 MHz) in `dts/staging/`. Needs HW — see [`docs/GPU-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/GPU-NOTES.md) |
+| Thermal (THS) | 🟠 | A523 THS series in-flight upstream — **v5, near-merge** (Chen-Yu Tsai `Reviewed-by` on 3/5); adds cpu/gpu/ddr sensors + zones. Our `pwm-fan` **active-cooling map** is staged (`dts/staging/trimui-thermal.dtsi`) to hook the zones once it merges — see [[Thermal and DVFS]] |
+| GPU (Mali-G57) | 🟡 | **Upstream** (Panfrost, Valhall-JM); `&gpu` **enabled** (`mali-supply` = dcdc2). Optional DVFS OPP table — **full vendor ladder 150–888 MHz** — in `dts/staging/`. Needs HW — see [`docs/GPU-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/GPU-NOTES.md) |
 | VPU | 🔴 | Not in mainline |
 
 **Legend:** 🟢 works · 🟡 present, needs HW verification · 🟠 partial/stubbed · 🔴 blocked on missing mainline driver.
@@ -35,5 +37,7 @@ Many of these were pinned down **before the hardware arrived** by mining the sto
 firmware — see [`FIRMWARE-FINDINGS.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/FIRMWARE-FINDINGS.md)
 (with a *Methodology* section on how each fact was obtained) and
 [`recon.sh`](https://github.com/MidG971/trimui_mainline_dts/blob/main/recon.sh),
-the read-only on-device collector for the remaining facts. Submission status lives
+the read-only on-device collector for the remaining facts. The firmware was re-mined at
+**v1.0.2 (beta)**: the vendor DTB is byte-identical to v1.0.1 — confirming the findings — and it
+yielded the real CPU/GPU OPP ladders above. Submission status lives
 in [`docs/UPSTREAM-READINESS.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/UPSTREAM-READINESS.md).

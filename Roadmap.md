@@ -3,12 +3,14 @@
 The plan is deliberately simple and **has no timeline** — this is a hobby effort,
 and correctness comes before speed.
 
-## Right now: waiting on the device ⏳
+## Right now: device inbound ⏳
 
-The device **hasn't arrived yet**. Pre-hardware prep is essentially done — the
-board DTS, the out-of-tree driver/patch series, and the U-Boot DRAM retarget are
-all build- and `dt-validate`-verified — so the moment hardware lands, bring-up can
-begin from the **[[Bring-Up Runbook]]**.
+The device is **on its way** (arriving in the coming weeks). Pre-hardware prep is
+essentially done — the board DTS, the out-of-tree driver/patch series, and the
+U-Boot DRAM retarget are all build- and `dt-validate`-verified, and the day-one
+recon script now also captures the full PMIC register dump and the live Type-C /
+DisplayPort state — so the moment hardware lands, bring-up can begin from the
+**[[Bring-Up Runbook]]**.
 
 ## First: deep mainline bring-up 🔬
 
@@ -18,20 +20,24 @@ running well on a **mainline** kernel — not the vendor 5.15 blob:
 1. **Boot the base on real silicon** — brick-safe FEL RAM-boot of mainline U-Boot,
    then a mainline kernel from microSD: serial console, microSD/eMMC, USB2, PMIC.
    See **[[Bring-Up Runbook]]**.
-2. **Resolve the hardware-gated unknowns** — PMIC ID (axp717 vs axp2202), the
-   populated CPU regulator, the AIC8800 WiFi variant, the gamepad input source,
-   and the eMMC partition map — then lock the device tree to what's actually there.
+2. **Resolve the hardware-gated unknowns** — PMIC ID (datasheet evidence now
+   strongly favours **axp717**; the i2c read confirms), the populated CPU
+   regulator, the AIC8800 WiFi variant, the gamepad input source, and the eMMC
+   partition map — then lock the device tree to what's actually there.
 3. **Land the missing subsystems** — MIPI-DSI display (including the **DE3.5
    mixer/CRTC**, the lit-pixel blocker), PWM backlight, audio codec, analog sticks
-   (GPADC), WiFi/BT (AIC8800), USB3. Several of these track in-flight upstream
-   series — see **[[Status]]**.
+   (GPADC), WiFi/BT (AIC8800), USB3, and DisplayPort-out over USB-C. Several of
+   these track in-flight upstream series — see **[[Status]]**, **[[Thermal and DVFS]]**
+   and **[[USB-C and DisplayPort]]**.
 4. **Upstream** what's general: the board DTS plus the A523 SoC drivers/bindings.
 
 ## Next: make it a great daily driver ⚡
 
 Once it runs, tune it for everyday handheld use: CPU/GPU DVFS + OPP tables,
 thermal/fan curves, battery life + charging behaviour, suspend/resume, audio
-quality, input latency, boot time.
+quality, input latency, boot time. A head start is already in the tree — the real
+vendor OPP ladders and a `pwm-fan` active-cooling map are drafted in `dts/staging/`,
+waiting on the upstream CPU-clock/regulator and THS hooks (see [[Thermal and DVFS]]).
 
 ## Always: stay current with upstream 🔄
 
