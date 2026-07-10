@@ -23,6 +23,16 @@ and the validated pin map in
 | **USB** | USB-C = USB2 OTG + **USB3** host (vendor dwc3 + GMA340 SuperSpeed mux, sel PH7 / oe PH8); plus internal USB2 host ports. |
 | **LEDs** | 17-LED WS2812-style RGB array on **PH19** via the LEDC controller (upstream). |
 | **Fan / vibrator** | PWM fan (ch10, inverted, 32 cooling levels) + vibrator (ch7). |
+| **NPU** | Allwinner NPU (`npu@7122000`, ~2 TOPS, 546 / 696 MHz), DT-enabled but **dormant** — the stock firmware ships no runtime, and there is no mainline driver. Off the roadmap. |
+
+**On-die accelerators we're *not* targeting.** Besides the NPU, the A523 carries an
+**E906 RISC-V** coprocessor and a **HiFi4** audio DSP — both present in silicon but
+dormant (the stock firmware loads no firmware onto them) and with no mainline driver,
+so they're off the port's roadmap. The **CedarX video engine** (`ve@1c0e000`) can
+decode *and* encode H.264/JPEG in hardware, but mainline's sunxi codec (`cedrus`) is
+**decode-only** and doesn't cover the A523 yet — so video, including gameplay
+recording, is **software-encoded** for now. Visual effects like CRT/VHS are GPU shaders
+(RetroArch/Panfrost), not an NPU job.
 
 GPIO encoding in the vendor DTS uses two controllers — `&pio` (banks A–K) and
 `&r_pio` (PL/PM). Mind the phandle when decoding pins; see
