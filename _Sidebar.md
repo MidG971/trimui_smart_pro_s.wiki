@@ -9,6 +9,7 @@
 - [[Bring-Up Runbook]]
 - [[Display Bring-Up]]
 - [[Thermal and DVFS]]
+- [[USB-C and DisplayPort]]
 - [[Contributing and Getting Help]]
 
 ---
