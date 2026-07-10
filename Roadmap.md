@@ -45,5 +45,18 @@ Keep the tree **maintained against future kernels** as upstream moves — rebasi
 the patch series, fixing API churn, and dropping our out-of-tree carries as the
 in-flight series (display, GPADC, THS thermal, USB3) merge.
 
+## Out of scope (for now) 🚫
+
+Some on-die blocks are deliberately **not** on the roadmap. The A523's **NPU**
+(~2 TOPS), its **E906 RISC-V** coprocessor, and its **HiFi4** audio DSP are all
+present in silicon but **dormant** — the stock firmware ships no runtime for them,
+and none has a mainline driver. They add nothing to a gaming handheld's core
+experience, so bring-up effort goes elsewhere. The **CedarX video engine** can
+encode/decode in hardware, but mainline's `cedrus` is decode-only and doesn't cover
+the A523 yet, so gameplay recording is software-encoded. Any of these would be a
+standalone reverse-engineering *research project* rather than part of the port — a
+welcome contribution if someone's motivated, but not a blocker for anything.
+(See **[[Hardware Overview]]**.)
+
 These three goals — **mainline → daily driver → forward-maintained** — are the
 frame for contributions. See **[[Contributing and Getting Help]]**.
