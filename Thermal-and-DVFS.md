@@ -53,13 +53,18 @@ Real per-cluster frequency/voltage ladders (from the vendor OPP tables):
 | :--- | :--- | :--- |
 | **CPU little** (cpu0–3) | 408 → **1416 MHz** (0.90 → 1.15 V) | AXP dcdc1 |
 | **CPU big** (cpu4–7) | 408 → **1800 MHz** nominal, turbo to 2160 MHz | tcs4838 |
-| **GPU** (Mali-G57) | 150 → **888 MHz** | shared always-on rail |
+| **GPU** (Mali-G57) | 150 → **600 MHz** (696 on a bin-1 part) | shared fixed-920 mV rail |
 
 These live in [`dts/staging/trimui-cpu-opp.dtsi`](https://github.com/MidG971/trimui_mainline_dts/blob/main/dts/staging/trimui-cpu-opp.dtsi)
 and [`trimui-gpu-opp.dtsi`](https://github.com/MidG971/trimui_mainline_dts/blob/main/dts/staging/trimui-gpu-opp.dtsi).
-The GPU table compiles today (only HW-unverified). CPU DVFS is **blocked** on two
-upstream gaps: mainline exposes no A523 CPU clock (`CLK_CPUX`) for `cpufreq-dt` to
-scale, and the big-cluster `tcs4838` regulator has no driver.
+The **GPU OPP is now being upstreamed** by Juan Manuel López Carrillo (v2, 2026-08-03):
+it fixes the A523 GPU clock — a **cycle-masking divider** the linear model overclocked 25% —
+and puts a 150–600 MHz OPP table straight into `sun55i-a523.dtsi`, so our board **inherits it
+for free on a kernel rebase** (our staging table is then deleted). On our **fixed 920 mV** rail
+the safe ceiling is **600 MHz** (or 696 on a bin-1 part); the vendor's 744/840/888 rows need
+1000–1050 mV and are not reachable here. **CPU DVFS** is still blocked on the A523 **CPU clock
+unit** (`ccu-sun55i-a523-cpu.c`) that `cpufreq-dt` needs — Juan's offered next follow-up, which
+we've asked for (with a Trimui `Tested-by` offer) — plus the big-cluster regulator.
 
 The vendor's own presets map cleanly to mainline governors — "Performance" =
 `performance` governor pinned high, "Normal" = `ondemand` with a ~1 GHz floor.
@@ -68,7 +73,7 @@ The vendor's own presets map cleanly to mainline governors — "Performance" =
 
 1. THS series merges → rebase; sensors read temperature.
 2. Enable `trimui-thermal.dtsi`; tune fan trips + governor against measured temps.
-3. `CLK_CPUX` + a `tcs4838` driver land → enable CPU `cpufreq-dt`.
-4. Validate the GPU OPP ceiling on hardware.
+3. The A523 CPU clock unit (`ccu-sun55i-a523-cpu.c`) + the big-cluster regulator land → enable CPU `cpufreq-dt`.
+4. GPU OPP: rebase onto the merged GPU-clock series, delete our staging table, read the SID speed bin to confirm 696 MHz.
 
 This is Phase 7 of the **[[Bring-Up Runbook]]** and needs the device on the bench.

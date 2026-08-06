@@ -1,10 +1,13 @@
 # Display Bring-Up
 
-> **Update (2026-08-05, on hardware):** the whole pipeline now **binds** — `card0` + the DSI-1 connector + **panel attached** + `fb0`. The DSI host, combo-PHY, TCON-LCD and panel described below all work on silicon (the key fix: the `tcon1_out` OF-graph endpoint must be `@1`/reg=1, like A64, or `sun4i_tcon` defers forever). The remaining blocker is now the **DE33 mixer scanout** (CRTC vblank/flip_done timeout, no pixel yet); plan = adopt the upstream DE33 fixes rather than re-derive. See [[Status]].
+> **Update (2026-08-06):** ★ **the A523 display stack is now UPSTREAM.** `drm-misc-next` carries the full pipeline in mainline form — DSI host (`sun55i-a523-mipi-dsi`), TCON-LCD, the **DE33 mixer**, the SoC DT pipeline, and Jernej Škrabec's DE33 fixes. So our out-of-tree DSI/TCON/mixer/dtsi patches are now redundant, and the plan simplifies to: **base on drm-misc-next**, add only the still-unique **combo-PHY + panel (+ PWM) drivers** and a **board dts**, then build and test. The pipeline already **binds on hardware** (`card0` + DSI-1 + panel attached + `fb0`); the last step is the mixer scanout (first lit pixel), and the upstream drivers may well resolve it. Upstream also fixed the probe-defer we hit — its `sun6i_mipi_dsi` now registers a drm_bridge, so the old `endpoint@1` OF-graph hack is no longer needed. See [[Status]].
 
-The display is the **single biggest blocker** and the most original work in the
-repo: mainline has no MIPI-DSI host or display engine for the A523, so most of the
-pipeline had to be written. Full detail in
+The display was the **single biggest blocker** and the most original work in the
+repo. When this effort started, mainline had no MIPI-DSI host or display engine for
+the A523, so most of the pipeline was written from the BSP + User Manual — but the
+A523 display has since **landed upstream** (see the update above), so our carried
+drivers for the DSI host, TCON-LCD and DE33 mixer are retired in favour of the
+mainline versions. Full detail in
 [`docs/DISPLAY-PORT-STATUS.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/DISPLAY-PORT-STATUS.md),
 [`docs/DISPLAY-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/DISPLAY-NOTES.md),
 and [`kernel/DE35-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/kernel/DE35-NOTES.md).
@@ -19,22 +22,28 @@ decoded from the vendor DTB and is replayed by the panel driver.
 
 | Stage | State |
 | :--- | :--- |
-| **DSI host** (`sun6i_mipi_dsi` A523 variant) | ✅ written — same IP family as A31/A64/A100, register-compatible |
-| **Combo D-PHY** (`phy-sun55i-dsi-combo`) | ✅ written — D-PHY front-end + integrated DISPLL PLL |
-| **TCON-LCD** (sun55i variant of `sun4i_tcon`) | ✅ written |
-| **Panel driver** (`panel-trimui-smart-pro-s`) | ✅ written — embeds the vendor init blob |
-| **PWM backlight** (`pwm-sun20i`) | ✅ written |
-| **DE3.5 mixer/CRTC** (`de@5000000`) | 🔧 **the remaining blocker** — DE3.5 is DE33-class (mixer cfg done), but the DE **DT assembly** + final CRTC wiring needs the live DTB and real hardware |
+| **DSI host** (`sun55i-a523-mipi-dsi`) | ✅ **now UPSTREAM** (drm-misc-next) — our `0001` retired |
+| **TCON-LCD** (`sun55i-a523-tcon-lcd`) | ✅ **now UPSTREAM** — our `0004` retired |
+| **DE33 mixer** (`sun55i-a523-de33-mixer-0`) | ✅ **now UPSTREAM** — our `0008` retired |
+| **SoC DT pipeline** (`de`/`mixer`/`tcon-top`/`tcon1`/`dsi1`) | ✅ **now UPSTREAM** — our `0003` retired |
+| **Combo D-PHY** (`phy-sun55i-dsi-combo`) | 🟢 **still ours** — mainline has the DT node but no driver; the novel piece (+ our DSI `-110` suspect) |
+| **Panel driver** (`panel-trimui-smart-pro-s`) | 🟢 **still ours** — embeds the vendor init blob |
+| **PWM backlight** (`pwm-sun20i`) | 🟢 **still ours** — backlight only, optional for first scanout |
+| **Board dts** (enable pipeline + panel node) | 🔧 **the remaining assembly** |
 
-Everything except the DE3.5 CRTC builds clean and `dt-validate`s on v7.1, but
-**none of it is silicon-verified yet** — DSI/PHY/TCON/panel can probe, but without
-a CRTC feeding the TCON there's no lit pixel.
+The pipeline already **binds on hardware** (`card0` + DSI-1 + panel attached + `fb0`);
+what's unproven is the **mixer scanout** (first lit pixel) — and that now runs on the
+**upstream** DE33 mixer + Jernej's fixes rather than our old out-of-tree mixer.
 
 ## What's left
 
-1. Finish the `de@5000000` / display-engine DT against the device's live DTB.
-2. Bring the whole pipeline up as one DRM device.
-3. Drive a solid-colour test pattern via TCON → DSI → panel, then `modetest`.
+1. Base the kernel on **drm-misc-next** (which has the A523 display + Jernej's DE33 fixes).
+2. Add our still-unique pieces: the **combo-PHY driver**, the **panel driver**, and — for
+   backlight — the **PWM driver**.
+3. Write the Trimui **board dts**: enable `tcon1`/`dsi1`/`dsi1_combo_phy` and add the panel
+   + backlight nodes.
+4. Build `display=y`, boot, and drive a test pattern via `modetest` → first lit pixel.
 
-This is Phase 6 of the **[[Bring-Up Runbook]]** and is best done with the device
-on the bench.
+If the panel lights, the display is essentially done (upstream scanout + our
+combo-PHY/panel); if not, the fault is cleanly isolated to the combo-PHY. This is
+Phase 6 of the **[[Bring-Up Runbook]]** and is gated on the UART console.
