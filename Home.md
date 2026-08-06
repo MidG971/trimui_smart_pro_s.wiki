@@ -1,5 +1,7 @@
 # Trimui Smart Pro S — Mainline Linux
 
+> **🎉 Milestone (2026-08-05):** mainline Linux now **boots to a shell on hardware** (SPL → BL31 → U-Boot → Linux → shell). The DE33 display pipeline binds (`card0` + panel attached); the mixer scanout is the last blocker. See [[Status]] / [[Display Bring-Up]].
+
 Mainline Linux bring-up for the **Trimui Smart Pro S** retro-gaming handheld
 (board `A523-PRO2-AXP717C`, model TG5050), built on the Allwinner **A523**
 (`sun55iw3p1`). The goal: a clean, upstreamable device tree plus the missing SoC

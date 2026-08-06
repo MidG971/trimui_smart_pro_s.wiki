@@ -1,5 +1,7 @@
 # Display Bring-Up
 
+> **Update (2026-08-05, on hardware):** the whole pipeline now **binds** — `card0` + the DSI-1 connector + **panel attached** + `fb0`. The DSI host, combo-PHY, TCON-LCD and panel described below all work on silicon (the key fix: the `tcon1_out` OF-graph endpoint must be `@1`/reg=1, like A64, or `sun4i_tcon` defers forever). The remaining blocker is now the **DE33 mixer scanout** (CRTC vblank/flip_done timeout, no pixel yet); plan = adopt the upstream DE33 fixes rather than re-derive. See [[Status]].
+
 The display is the **single biggest blocker** and the most original work in the
 repo: mainline has no MIPI-DSI host or display engine for the A523, so most of the
 pipeline had to be written. Full detail in
