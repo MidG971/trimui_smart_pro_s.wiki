@@ -3,9 +3,9 @@
 > ## 🎉 2026-08-05 — mainline Linux boots to a shell on hardware
 > The device now boots the full chain on real silicon: **BROM → SPL → BL31 → U-Boot →
 > Linux v7.2-rc3 → busybox shell** (over a UART on PB9/PB10). **SMP, DRAM (1 GiB), microSD/MMC,
-> the AXP2202/AXP717 PMIC + regulators, USB2 and RTC are live on hardware.** The DE33 **display
-> pipeline binds** — `card0` + the DSI-1 connector + **panel attached** + `fb0`; the last blocker
-> is the mixer *scanout* (CRTC vblank timeout, no pixel yet). The months-long boot blocker turned
+> the AXP2202/AXP717 PMIC + regulators, USB2 and RTC are live on hardware.** The **display** is
+> now up too: combo-PHY locks, TCON pixel clock correct, DSI + **panel backlight ON** — the last
+> blocker is the DE33 mixer *scanout* (no frame reaches the TCON yet). The months-long boot blocker turned
 > out to be three SPL-stage config bugs (DRAM params, FIT raw sector, a +8 KiB FIT offset) —
 > **not** the long-suspected "A523 U-Boot MMC driver" (boot simply never reached U-Boot).
 
@@ -29,7 +29,7 @@ under [`kernel/`](https://github.com/MidG971/trimui_mainline_dts/tree/main/kerne
 | USB-C DisplayPort out | 🟠 | The **"usb/dp" port** does USB + **DisplayPort alt-mode** + PD (`husb311` TCPC → `ps8743` mux → `drm_edp` source, svid 0xff01). PD/charging work now — husb311 is upstream (RT1711H rebrand); DP-out needs the ps8743 mux driver + the greenfield A523 DP source — see [[USB-C and DisplayPort]] |
 | WiFi/BT (SDIO, mmc1) | 🟡 | **Chip = AICSemi AIC8800** (D80/DC); power/reset sequencing wired (`wifi_pwrseq`, BT on UART1 w/ RTS-CTS). **Out-of-tree module builds clean on v7.2** — WiFi + BT, from warpme's `v2025_0926` snapshot (fdrv 6.4.3.0, matches stock fw) via `kernel/aic8800/` + a 3-hunk delta. Needs on-device probe (D80 vs DC) — see [`kernel/aic8800/`](https://github.com/MidG971/trimui_mainline_dts/tree/main/kernel/aic8800) |
 | Battery / charger | 🟡 | **5000 mAh, 1 A charge, 4.2 V** (from vendor DTB). `simple-battery` node wired to the AXP717 via `monitored-battery` (builds, dt-validate clean). Mainline's `axp717` driver uses the chip's **hardware fuel gauge** for charge %, so the vendor's 32-point OCV curve isn't needed — only on-device %-accuracy calibration remains |
-| MIPI-DSI display (4-lane) | 🟡 | **On HW the whole DE33 pipeline binds** — `card0` + DSI-1 connector + **panel attached** + `fb0`. The A523 display stack is **now upstream in drm-misc-next** (DSI host, TCON-LCD, DE33 mixer, SoC pipeline + Jernej's fixes), so we **base on drm-misc-next** and add only our **combo-PHY + panel + board dts**; remaining step = the mixer scanout (first lit pixel). See **[[Display Bring-Up]]** |
+| MIPI-DSI display (4-lane) | 🟡 | **On HW: PHY + TCON + DSI all working, panel backlight ON.** The combo-PHY DISPLL locks (`fd79778`) and the TCON pixel clock is fixed at 93 MHz (`b24145e`) — found the DSI was driving the TCON-TV (CRTC-0 bug) and the combo-PHY was missing its APB clock. **One blocker left: the DE33 mixer scanout** (no frame pushed to the TCON → no lit image yet). Likely route for the last piece = mainline's DE33 mixer (drm-misc-next). See **[[Display Bring-Up]]** |
 | PWM backlight | 🟡 | PWM driver ported (`pwm-sun20i`); `pwm-backlight` wired. Builds + dt-validates; needs HW |
 | Analog joysticks (GPADC) | 🟠 | GPADC lands **mainline v7.2**; `adc-joystick` nodes drafted in `dts/staging/` (vendor: gpadc0+gpadc1, 2 ch each) |
 | Audio codec | 🟡 | ASoC driver + DT integration done (`sun55i-codec`): playback + capture, mixer controls, DAPM, self-registered card, `audio-routing` + speaker amp (PH6), headset/HMIC jack detection. Builds (W=1) + dt-validates clean; thresholds + on-device tuning need HW — see [`docs/AUDIO-CODEC-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/AUDIO-CODEC-NOTES.md) |
