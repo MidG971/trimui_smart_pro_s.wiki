@@ -3,32 +3,31 @@
 The plan is deliberately simple and **has no timeline** — this is a hobby effort,
 and correctness comes before speed.
 
-## Right now: device inbound ⏳
+## Right now: mainline bring-up in progress 🔬
 
-The device is **on its way** (arriving in the coming weeks). Pre-hardware prep is
-essentially done — the board DTS, the out-of-tree driver/patch series, and the
-U-Boot DRAM retarget are all build- and `dt-validate`-verified, and the day-one
-recon script now also captures the full PMIC register dump and the live Type-C /
-DisplayPort state — so the moment hardware lands, bring-up can begin from the
-**[[Bring-Up Runbook]]**.
+The device is **in hand** and mainline Linux **boots to a shell on real silicon**
+(BROM → SPL → BL31 → U-Boot → Linux v7.2 → shell). Much of the base is HW-validated —
+SMP, DRAM, microSD/eMMC, PMIC + regulators, the battery gauge, USB2 host, RTC, the Mali
+GPU (Panfrost), and **on-board WiFi** (AIC8800 → `wlan0`). It now runs **headless**,
+auto-connecting WiFi + **Tailscale** on boot, so it's reachable over the network without
+the UART. Current focus is the **input subsystems** (keypad/gamepad) and audio; the
+**display** scanout is **deferred to last** (it's up to backlight-on). See **[[Status]]**
+and the **[[Bring-Up Runbook]]**.
 
-## First: deep mainline bring-up 🔬
+## The bring-up arc 🔬
 
-Once the device is in hand, the whole focus is getting the Trimui Smart Pro S
-running well on a **mainline** kernel — not the vendor 5.15 blob:
+Getting the Trimui Smart Pro S running well on a **mainline** kernel — not the vendor
+5.15 blob:
 
-1. **Boot the base on real silicon** — brick-safe FEL RAM-boot of mainline U-Boot,
-   then a mainline kernel from microSD: serial console, microSD/eMMC, USB2, PMIC.
-   See **[[Bring-Up Runbook]]**.
-2. **Resolve the hardware-gated unknowns** — PMIC ID (datasheet evidence now
-   strongly favours **axp717**; the i2c read confirms), the populated CPU
-   regulator, the AIC8800 WiFi variant, the gamepad input source, and the eMMC
-   partition map — then lock the device tree to what's actually there.
-3. **Land the missing subsystems** — MIPI-DSI display (including the **DE3.5
-   mixer/CRTC**, the lit-pixel blocker), PWM backlight, audio codec, analog sticks
-   (GPADC), WiFi/BT (AIC8800), USB3, and DisplayPort-out over USB-C. Several of
-   these track in-flight upstream series — see **[[Status]]**, **[[Thermal and DVFS]]**
-   and **[[USB-C and DisplayPort]]**.
+1. ✅ **Boot the base on real silicon** — mainline U-Boot + a mainline kernel from
+   microSD: serial console, microSD/eMMC, USB2, PMIC. *(Done — boots to a shell.)*
+2. ✅ **Resolve the hardware-gated unknowns** — PMIC = **AXP2202 @ 0x34 (AXP717C) +
+   AXP1530 @ 0x36**, WiFi = **AIC8800D80**, storage map, gamepad = MCU-over-USB. *(Done.)*
+3. 🔬 **Land the missing subsystems** — ✅ WiFi (AIC8800 → `wlan0`); **in progress:**
+   keypad/gamepad + audio; **remaining:** MIPI-DSI display scanout (deferred to last —
+   backlight is on), PWM backlight, analog sticks (GPADC), USB3, DisplayPort-out over
+   USB-C. Several track in-flight upstream series — see **[[Status]]**, **[[Thermal and
+   DVFS]]** and **[[USB-C and DisplayPort]]**.
 4. **Upstream** what's general: the board DTS plus the A523 SoC drivers/bindings.
 
 ## Next: make it a great daily driver ⚡
