@@ -1,6 +1,6 @@
 # Trimui Smart Pro S — Mainline Linux
 
-> **📡 Milestone (2026-08-14):** **on-board WiFi works** — AIC8800D80 → `wlan0` scans + associates (WPA2, 5 GHz), and the device runs **headless**: WiFi + Tailscale auto-start on boot, reachable over the network without the UART. Earlier (**2026-08-05**) mainline Linux reached a **shell on hardware** (SPL → BL31 → U-Boot → Linux → shell). Display scanout is deferred to last (backlight is on). See [[Status]].
+> **🎮 Milestone (2026-08-18):** **inputs, audio and the side-board peripherals are alive on hardware** — side keys, the power button, the vibrator, **analog audio** (headphones + speaker), the **RGB LED ring**, the fan, and **Bluetooth incl. A2DP audio**; the two gamepad MCUs stream (parser WIP). Most were unblocked by one gate — **PK15, the side-board +5 V master enable**. Earlier (**2026-08-14**) **on-board WiFi** came up (AIC8800D80 → `wlan0`, WPA2/5 GHz) and the device went **headless**: WiFi + Tailscale auto-start on boot. Before that (**2026-08-05**) mainline Linux reached a **shell on hardware** (SPL → BL31 → U-Boot → Linux → shell). Display scanout is the last big blocker (backlight is on). See [[Status]].
 
 Mainline Linux bring-up for the **Trimui Smart Pro S** retro-gaming handheld
 (board `A523-PRO2-AXP717C`, model TG5050), built on the Allwinner **A523**
@@ -14,12 +14,14 @@ drivers — then a well-tuned daily driver, kept current with future kernels.
 ## Where things stand
 
 The device is **in hand** and mainline Linux **boots to a shell on hardware** (v7.2).
-Much of the base is **HW-validated** — serial console, microSD/eMMC, USB2 host, PMIC +
-regulators, the battery fuel gauge, RTC, the Mali GPU (Panfrost), and **WiFi** (AIC8800
-SDIO → `wlan0`, the device reachable **headless over Tailscale**). The MIPI-DSI display,
-PWM backlight and audio ship as an out-of-tree patch series; the display is up to
-*backlight-on* (scanout WIP, deferred to last), and backlight/audio still need on-device
-bring-up.
+Most of the system is **HW-validated** — serial console, microSD/eMMC, USB2 host, PMIC +
+regulators, the battery fuel gauge, RTC, the Mali GPU (Panfrost), **WiFi + Bluetooth**
+(AIC8800, the device reachable **headless over Tailscale**), and — new — the **input,
+audio and side-board peripheral** subsystems (side keys, power button, vibrator, analog
+audio, the RGB ring, the fan, and gamepad power). The **MIPI-DSI display** is the last big
+blocker: the PHY/TCON/DSI are up and the **backlight is on**, but the DE-v35x mixer needs
+an RCQ scanout commit before a pixel lights. It, the PWM backlight and the audio codec ship
+as an out-of-tree patch series.
 
 See **[[Status]]** for the per-subsystem table and **[[Roadmap]]** for the plan.
 
