@@ -3,16 +3,16 @@
 What the silicon actually is, distilled from the decompiled vendor device tree and
 the stock firmware. This is the short version — the full truth table (with vendor
 DTB citations) is in
-[`PORTING-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/PORTING-NOTES.md),
+[`PORTING-NOTES.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/PORTING-NOTES.md),
 and the validated pin map in
-[`docs/BOARD-PINMAP.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/BOARD-PINMAP.md).
+[`docs/BOARD-PINMAP.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/docs/BOARD-PINMAP.md).
 
 | Subsystem | What it is |
 | :--- | :--- |
 | **SoC** | Allwinner **A523** (`sun55iw3p1`), 8× Cortex-A55, two clusters. Board `A523-PRO2-AXP717C`, model TG5050. |
 | **Main PMIC** | At `0x34` on **`r_i2c0`** (S-TWI0, PL0/PL1) — *not* `i2c0`. Silk says AXP717C; vendor fw drives it as **axp2202**. Read the ID register on HW to settle. |
-| **CPU supply** | Dual-cluster: little → PMIC `dcdc1`; big → **tcs4838** (`tcs@41` on `r_i2c0`). |
-| **DRAM** | LPDDR4, 1200 MHz / 2400 MT/s, `dcdc3` @ 1.10 V. Board-specific timings decoded from vendor boot0 → [`uboot/DRAM-PARAMS.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/uboot/DRAM-PARAMS.md). |
+| **CPU supply** | Dual-cluster: little → AXP717 `dcdc1`; big → **AXP1530 @ 0x36** `dcdc1` (confirmed on HW; the tcs4838 @ 0x41 first guessed is absent). |
+| **DRAM** | LPDDR4, 1200 MHz / 2400 MT/s, `dcdc3` @ 1.10 V. Board-specific timings decoded from vendor boot0 → [`uboot/DRAM-PARAMS.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/uboot/DRAM-PARAMS.md). |
 | **eMMC** | `mmc2`, 8-bit, HS200/HS400 1.8 V, non-removable (PC pins). |
 | **microSD** | `mmc0`, 4-bit, CD = **PF6** active-low, UHS. |
 | **WiFi / BT** | **AICSemi AIC8800** (D80/DC) — SDIO on `mmc1`, BT over UART1. Control on **R_PIO Port M** (regon PM1, hostwake PM0, chip_en PM5; BT rst/wake/hostwake PM2/3/4). Out-of-tree module. |
@@ -36,9 +36,9 @@ recording, is **software-encoded** for now. Visual effects like CRT/VHS are GPU 
 
 GPIO encoding in the vendor DTS uses two controllers — `&pio` (banks A–K) and
 `&r_pio` (PL/PM). Mind the phandle when decoding pins; see
-[`docs/BOARD-PINMAP.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/BOARD-PINMAP.md).
+[`docs/BOARD-PINMAP.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/docs/BOARD-PINMAP.md).
 
 Register-level references (Allwinner A523 datasheet + User Manual) are
 **confidential** and kept off the repo; the chapter→page map and peripheral memory
 map are in
-[`docs/A523-DOCS-INDEX.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/A523-DOCS-INDEX.md).
+[`docs/A523-DOCS-INDEX.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/docs/A523-DOCS-INDEX.md).

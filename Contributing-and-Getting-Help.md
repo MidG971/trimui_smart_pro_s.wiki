@@ -9,7 +9,7 @@ https://www.reddit.com/r/trimui/comments/1ug6411/help_wanted_trimui_smart_pro_s_
 ## The most useful things you can do
 
 - **Have the device? Capture hardware facts.** Run
-  [`recon.sh`](https://github.com/MidG971/trimui_mainline_dts/blob/main/recon.sh)
+  [`recon.sh`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/recon.sh)
   (read-only) on the stock OS over `adb`, or grab serial / `dmesg` / `i2cdetect`
   / `evtest` output. File it via the **Hardware finding** issue template.
 - **Confirm or correct** anything tagged 🟡 / `VERIFY` in **[[Status]]** against
@@ -43,13 +43,13 @@ source.
 ## How to start
 
 1. Read the full
-   [`CONTRIBUTING.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/CONTRIBUTING.md)
-   and the [Code of Conduct](https://github.com/MidG971/trimui_mainline_dts/blob/main/CODE_OF_CONDUCT.md).
-2. Open an [issue](https://github.com/MidG971/trimui_mainline_dts/issues) (bug,
+   [`CONTRIBUTING.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/CONTRIBUTING.md)
+   and the [Code of Conduct](https://github.com/MidG971/trimui_smart_pro_s/blob/main/CODE_OF_CONDUCT.md).
+2. Open an [issue](https://github.com/MidG971/trimui_smart_pro_s/issues) (bug,
    hardware finding, or feature) — templates will guide you.
 3. Fork, branch, one focused change, fill in the PR template (testing +
    reproduction + AI disclosure), and sign off your commits (`git commit -s`).
 
 Security or "this could brick a device" reports go through
-[`SECURITY.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/SECURITY.md)
+[`SECURITY.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/SECURITY.md)
 (private), **not** a public issue.

@@ -2,14 +2,14 @@
 
 The day-1-on-real-hardware plan. This is the condensed map — the full runbook
 (exact commands, tool checklist, the "unknown → file" table) is in
-[`docs/HARDWARE-BRINGUP.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/HARDWARE-BRINGUP.md).
+[`docs/HARDWARE-BRINGUP.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/docs/HARDWARE-BRINGUP.md).
 
 > ⚠️ **Brick risk.** Back up the stock firmware first, and stay on the
 > brick-safe FEL (RAM-only) path until DRAM + boot are validated.
 
 | Phase | What | Risk |
 | :---: | :--- | :--- |
-| **1** | **Recon on the stock OS** (read-only) — `adb shell`, run [`recon.sh`](https://github.com/MidG971/trimui_mainline_dts/blob/main/recon.sh), pull the live DTB. Settles PMIC ID, CPU regulator, AIC8800 variant, input source, partition map. | none |
+| **1** | **Recon on the stock OS** (read-only) — `adb shell`, run [`recon.sh`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/recon.sh), pull the live DTB. Settles PMIC ID, CPU regulator, AIC8800 variant, input source, partition map. | none |
 | **2** | **Back up the eMMC** before writing anything (`dd` over adb, or via FEL). | none |
 | **3** | **Brick-safe first boot via FEL** — `sunxi-fel` RAM-boots our mainline U-Boot; validates the DRAM params. Touches nothing on storage. | low |
 | **4** | **Boot the mainline kernel from microSD** (not eMMC) — serial console, then microSD/eMMC/USB2/PMIC come up. | low |
@@ -21,7 +21,7 @@ The day-1-on-real-hardware plan. This is the condensed map — the full runbook
 
 - **Host:** `sunxi-fel` (A523-capable), `adb`/`fastboot`, `dtc`, `dd`, the cross
   toolchain, and our U-Boot FEL image (built from
-  [`uboot/`](https://github.com/MidG971/trimui_mainline_dts/tree/main/uboot)).
+  [`uboot/`](https://github.com/MidG971/trimui_smart_pro_s/tree/main/uboot)).
 - **Physical:** USB-C data cable, a 3.3 V USB-TTL adapter for the serial console
   (`ttyS0`, PB9/PB10 @115200), a microSD card.
 - **On-device:** `i2c-tools`, `evtest` (push via adb if missing).

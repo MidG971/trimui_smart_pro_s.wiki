@@ -1,7 +1,7 @@
 # USB-C and DisplayPort
 
 The board has **two USB-C ports**. Full technical detail in
-[`docs/USB-TYPEC-NOTES.md`](https://github.com/MidG971/trimui_mainline_dts/blob/main/docs/USB-TYPEC-NOTES.md).
+[`docs/USB-TYPEC-NOTES.md`](https://github.com/MidG971/trimui_smart_pro_s/blob/main/docs/USB-TYPEC-NOTES.md).
 Facts are from the vendor DTB; mainline driver status was checked against v7.2-rc1.
 
 | Port (silk) | Does | Key parts |

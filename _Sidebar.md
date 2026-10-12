@@ -14,6 +14,6 @@
 
 ---
 
-[Repository ›](https://github.com/MidG971/trimui_mainline_dts)
-· [Issues ›](https://github.com/MidG971/trimui_mainline_dts/issues)
+[Repository ›](https://github.com/MidG971/trimui_smart_pro_s)
+· [Issues ›](https://github.com/MidG971/trimui_smart_pro_s/issues)
 · [Help wanted (Reddit) ›](https://www.reddit.com/r/trimui/comments/1ug6411/help_wanted_trimui_smart_pro_s_mainline_kernel/)
