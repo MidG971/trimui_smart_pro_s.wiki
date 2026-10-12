@@ -27,3 +27,22 @@ The day-1-on-real-hardware plan. This is the condensed map — the full runbook
 - **On-device:** `i2c-tools`, `evtest` (push via adb if missing).
 
 Serial console is the lifeline — get `ttyS0` wired before anything else.
+
+## Serial console (UART)
+
+The kernel/U-Boot console is **UART0 on PB9 (TX) / PB10 (RX)**, **3.3 V TTL**, **115200 8N1** (not
+RS-232 voltage levels, not 5 V). The pads are inside the case — open the shell and solder a 3-wire
+pigtail (TX, RX, GND; leave the adapter's Vcc disconnected). Then, on the host:
+
+```sh
+picocom -b 115200 /dev/ttyUSB0
+# or:  screen /dev/ttyUSB0 115200   /   minicom -D /dev/ttyUSB0 -b 115200
+```
+
+Start the terminal **before** powering on — serial is the only console that sees the earliest output
+(SPL, BL31 and the BL31→U-Boot handoff).
+
+**No-solder alternative (kernel only):** build the bring-up kernel with a USB-gadget console
+(`console=ttyGS0,115200`) and put the usb/dp OTG port in peripheral mode; the device then enumerates on
+the host as `/dev/ttyACM0`. This misses SPL / U-Boot / the earliest kernel lines (the gadget comes up
+late in kernel boot), so it's a convenience for kernel-level debugging, not first-boot bring-up.
