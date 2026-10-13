@@ -24,12 +24,15 @@ The display/PWM/audio bring-up that mainline lacks lives under
 new driver sources, the `0001`–`0011` patch series, and DT bindings.
 
 ```bash
-./kernel/build-trimui-kernel.sh <path-to-v7.2-rc3-kernel-src>
+./kernel/build-trimui-kernel.sh <path-to-v7.3-rc7-kernel-src>
 ```
 
 This is idempotent: it drops the driver sources in, applies the patch series
-(skipping any already applied), wires the board DTS + panel, and builds
-`Image` + `dtbs` + modules for `arm64`. Baseline is **mainline Linux v7.2-rc3**.
+(skipping any already applied — many patches are upstream as of v7.3, so they
+no-op on a current tree), wires the board DTS + panel, and builds `Image` +
+`dtbs` + modules for `arm64`. Baseline is **mainline Linux v7.3-rc7** (the
+device still runs the HW-proven v7.2-rc3 until the 7.3 build is validated on
+hardware).
 
 ## Validation gates (run before any PR)
 

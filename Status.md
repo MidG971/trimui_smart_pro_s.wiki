@@ -40,7 +40,11 @@
 > out to be three SPL-stage config bugs (DRAM params, FIT raw sector, a +8 KiB FIT offset) —
 > **not** the long-suspected "A523 U-Boot MMC driver" (boot simply never reached U-Boot).
 
-The board DTS targets **mainline Linux v7.2** (whole series rebased and build-/`dt-validate`-clean).
+The board DTS + patch series are rebased onto **mainline Linux v7.3-rc7** (whole stack builds clean,
+`dt-validate`-clean). The v7.3 bump absorbed most of the series upstream — the A523 CPU-CCU, THS
+thermal, audio-codec, pinctrl and AXP20x power-off patches all landed, so they're dropped from what we
+carry. These v7.3 results are **build-verified**; the device itself still runs the HW-proven **v7.2-rc3**
+(on-device validation of the 7.3 build is pending).
 **Most of the system is now HW-validated** — serial console, storage (microSD + eMMC), USB2 host,
 PMIC + regulators, the battery fuel gauge, RTC, the Mali GPU (Panfrost, already upstream), **WiFi +
 Bluetooth** (AIC8800 SDIO/UART), and — new this session — the **input, audio and side-board peripheral**
