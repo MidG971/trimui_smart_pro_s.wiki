@@ -40,11 +40,15 @@
 > out to be three SPL-stage config bugs (DRAM params, FIT raw sector, a +8 KiB FIT offset) —
 > **not** the long-suspected "A523 U-Boot MMC driver" (boot simply never reached U-Boot).
 
-The board DTS + patch series are rebased onto **mainline Linux v7.3-rc7** (whole stack builds clean,
-`dt-validate`-clean). The v7.3 bump absorbed most of the series upstream — the A523 CPU-CCU, THS
-thermal, audio-codec, pinctrl and AXP20x power-off patches all landed, so they're dropped from what we
-carry. These v7.3 results are **build-verified**; the device itself still runs the HW-proven **v7.2-rc3**
-(on-device validation of the 7.3 build is pending).
+The board DTS + patch series are rebased onto **mainline Linux v7.3-rc7** (builds clean, `dt-validate`-clean),
+and the device **dual-boots v7.2-rc3 and v7.3-rc7** via `extlinux`. Of the series we tracked for upstreaming,
+two genuinely merged and are dropped on 7.3 — the **pinctrl voltage-withstand** fix and the **AXP20x
+power-off/restart**. The **A523 CPU-CCU (cpufreq)**, **THS thermal**, and **audio codec** series were *posted*
+upstream but are **not in v7.3-rc7 yet**, so we still carry them (an earlier revision of this page wrongly
+called them merged). **On 7.3 hardware:** boot, Wi-Fi/Tailscale, storage and **thermals** (5 zones +
+temperature-controlled pwm-fan) are validated; the display binds (per-frame `vblank` updates WIP); **cpufreq
+and audio are currently off** on the 7.3 build pending a patch rebase. v7.2-rc3 remains the fully-featured
+baseline.
 **Most of the system is now HW-validated** — serial console, storage (microSD + eMMC), USB2 host,
 PMIC + regulators, the battery fuel gauge, RTC, the Mali GPU (Panfrost, already upstream), **WiFi +
 Bluetooth** (AIC8800 SDIO/UART), and — new this session — the **input, audio and side-board peripheral**
